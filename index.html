@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Clipboard Pair Splitter</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--bg-start: #101936;
+			--bg-end: #293d7d;
+			--button-bg: #f1a208;
+			--button-bg-hover: #ffc857;
+			--button-text: #101936;
+			--text-muted: #d7deff;
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			min-height: 100vh;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			background: radial-gradient(circle at top, var(--bg-end), var(--bg-start));
+			font-family: 'Space Grotesk', sans-serif;
+			color: var(--text-muted);
+		}
+
+		main {
+			text-align: center;
+			padding: 3rem 4rem;
+			border-radius: 32px;
+			background: rgba(7, 12, 26, 0.75);
+			backdrop-filter: blur(8px);
+			max-width: 540px;
+			width: 90vw;
+		}
+
+		h1 {
+			font-size: clamp(2rem, 4vw, 3.2rem);
+			margin: 0 0 1rem;
+			letter-spacing: 0.04em;
+		}
+
+		p {
+			margin: 0 0 2.5rem;
+			font-size: 1.05rem;
+			line-height: 1.5;
+			opacity: 0.9;
+		}
+
+		button {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: min(420px, 80vw);
+			height: 120px;
+			border: none;
+			border-radius: 999px;
+			font-size: 1.65rem;
+			font-weight: 700;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+			color: var(--button-text);
+			background: linear-gradient(120deg, var(--button-bg), var(--button-bg-hover));
+			cursor: pointer;
+			box-shadow: 0 15px 35px rgba(0, 0, 0, 0.35);
+			transition: transform 220ms ease, box-shadow 220ms ease;
+		}
+
+		button:focus-visible {
+			outline: 4px solid rgba(255, 200, 87, 0.6);
+			outline-offset: 4px;
+		}
+
+		button:hover {
+			transform: translateY(-6px) scale(1.01);
+			box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5);
+		}
+
+		button:active {
+			transform: translateY(-2px);
+		}
+
+		.status {
+			margin-top: 2rem;
+			font-size: 1rem;
+			min-height: 1.5em;
+			letter-spacing: 0.04em;
+		}
+
+		.status.error {
+			color: #ff8b94;
+		}
+	</style>
+</head>
+<body>
+	<main>
+		<h1>Split Clipboard Pairs</h1>
+		<p>Hit the button to read your clipboard, insert spaces every two characters, and copy the formatted text back.</p>
+        <p>e.g. 1234567890 → 12 34 56 78 90</p>
+		<button id="splitButton" type="button">Split &amp; Copy</button>
+		<div id="status" class="status" role="status" aria-live="polite"></div>
+	</main>
+
+	<script>
+		const button = document.getElementById('splitButton');
+		const status = document.getElementById('status');
+
+		async function splitClipboardPairs() {
+			try {
+				status.textContent = 'Processing clipboard...';
+				status.classList.remove('error');
+
+				const text = (await navigator.clipboard.readText()).trim();
+
+				if (!text) {
+					status.textContent = 'Clipboard is empty or whitespace only.';
+					return;
+				}
+
+				const segments = [];
+				for (let i = 0; i < text.length; i += 2) {
+					segments.push(text.slice(i, i + 2));
+				}
+
+				const processed = segments.join(' ');
+				await navigator.clipboard.writeText(processed);
+				status.textContent = 'Done! Formatted text copied back to clipboard.';
+			} catch (err) {
+				status.textContent = 'Unable to access clipboard. Check browser permissions.';
+				status.classList.add('error');
+				console.error('Clipboard split failed:', err);
+			}
+		}
+
+		button.addEventListener('click', splitClipboardPairs);
+	</script>
+</body>
+</html>
